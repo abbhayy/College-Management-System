@@ -1,0 +1,8 @@
+# Rebuilt artifacts and editor metadata
+**/build/
+**/bin/
+**/*.class
+**/.idea/
+**/*.iml
+.env
+.env.*
