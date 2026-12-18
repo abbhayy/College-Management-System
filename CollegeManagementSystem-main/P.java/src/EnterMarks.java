@@ -39,13 +39,12 @@ public class EnterMarks extends JFrame implements ActionListener {
         add(crollno);
         
         try {
-            conn c = new conn();
-            ResultSet rs = c.s.executeQuery("select * from student1");
+            ResultSet rs = conn.query("select * from student1");
             while(rs.next()) {
                 crollno.add(rs.getString("rollno"));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            conn.showError(e);
         }
         
         JLabel lblsemester = new JLabel("Select Semester");
@@ -128,18 +127,25 @@ public class EnterMarks extends JFrame implements ActionListener {
     public void actionPerformed(ActionEvent ae) {
         if (ae.getSource() == submit) {
             try {
-                conn c = new conn();
-                
-                String query1 = "insert into subject values('"+crollno.getSelectedItem()+"', '"+cbsemester.getSelectedItem()+"', '"+tfsub1.getText()+"', '"+tfsub2.getText()+"', '"+tfsub3.getText()+"', '"+tfsub4.getText()+"', '"+tfsub5.getText()+"')";
-                String query2 = "insert into marks values('"+crollno.getSelectedItem()+"', '"+cbsemester.getSelectedItem()+"', '"+tfmarks1.getText()+"', '"+tfmarks2.getText()+"', '"+tfmarks3.getText()+"', '"+tfmarks4.getText()+"', '"+tfmarks5.getText()+"')";
-            
-                c.s.executeUpdate(query1);
-                c.s.executeUpdate(query2);
-                
+                Object rollno = crollno.getSelectedItem();
+                Object semester = cbsemester.getSelectedItem();
+                if (rollno == null || semester == null) {
+                    JOptionPane.showMessageDialog(this, "Select a student and semester.");
+                    return;
+                }
+                conn.transaction(db -> {
+                    conn.update(db, "insert into subject values(?, ?, ?, ?, ?, ?, ?)",
+                        rollno, semester, tfsub1.getText(), tfsub2.getText(), tfsub3.getText(),
+                        tfsub4.getText(), tfsub5.getText());
+                    conn.update(db, "insert into marks values(?, ?, ?, ?, ?, ?, ?)",
+                        rollno, semester, tfmarks1.getText(), tfmarks2.getText(), tfmarks3.getText(),
+                        tfmarks4.getText(), tfmarks5.getText());
+                });
+
                 JOptionPane.showMessageDialog(null, "Marks Inserted Sucessfully");
                 setVisible(false);
             } catch (Exception e) {
-                e.printStackTrace();
+                conn.showError(e);
             }
         } else {
             setVisible(false);

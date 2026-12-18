@@ -20,11 +20,10 @@ public class FeeStructure extends JFrame {
         JTable table = new JTable();
         
         try {
-            conn c = new conn();
-            ResultSet rs = c.s.executeQuery("select * from fee");
+            ResultSet rs = conn.query("select * from fee");
             table.setModel(DbUtils.resultSetToTableModel(rs));
         } catch (Exception e) {
-            e.printStackTrace();
+            conn.showError(e);
         }
         
         

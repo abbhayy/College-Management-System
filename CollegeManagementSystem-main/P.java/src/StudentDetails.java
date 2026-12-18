@@ -24,23 +24,21 @@ public class StudentDetails extends JFrame implements ActionListener {
         add(crollno);
         
         try {
-            conn c = new conn();
-            ResultSet rs = c.s.executeQuery("select * from student1");
+            ResultSet rs = conn.query("select * from student1");
             while(rs.next()) {
                 crollno.add(rs.getString("rollno"));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            conn.showError(e);
         }
         
         table = new JTable();
         
         try {
-            conn c = new conn();
-            ResultSet rs = c.s.executeQuery("select * from student1");
+            ResultSet rs = conn.query("select * from student1");
             table.setModel(DbUtils.resultSetToTableModel(rs));
         } catch (Exception e) {
-            e.printStackTrace();
+            conn.showError(e);
         }
         
         JScrollPane jsp = new JScrollPane(table);
@@ -79,19 +77,17 @@ public class StudentDetails extends JFrame implements ActionListener {
     
     public void actionPerformed(ActionEvent ae) {
         if (ae.getSource() == search) {
-            String query = "select * from student1 where rollno = '"+crollno.getSelectedItem()+"'";
             try {
-                conn c = new conn();
-                ResultSet rs = c.s.executeQuery(query);
+                ResultSet rs = conn.query("select * from student1 where rollno = ?" , crollno.getSelectedItem());
                 table.setModel(DbUtils.resultSetToTableModel(rs));
             } catch (Exception e) {
-                e.printStackTrace();
+                conn.showError(e);
             }
         } else if (ae.getSource() == print) {
             try {
                 table.print();
             } catch (Exception e) {
-                e.printStackTrace();
+                conn.showError(e);
             }
         } else if (ae.getSource() == add) {
             setVisible(false);

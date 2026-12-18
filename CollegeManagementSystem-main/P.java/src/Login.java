@@ -6,7 +6,8 @@ import java.sql.*;
 public class Login extends JFrame implements ActionListener{
 
     JButton login, cancel;
-    JTextField tfusername, tfpassword;
+    JTextField tfusername;
+    JPasswordField tfpassword;
     
     Login () {
         
@@ -60,24 +61,20 @@ public class Login extends JFrame implements ActionListener{
     public void actionPerformed(ActionEvent ae) {
         if (ae.getSource() == login) {
             String username = tfusername.getText();
-            String password = tfpassword.getText();
-            
-            String query = "select * from login where username='"+username+"' and password='"+password+"'";
-            
+            char[] password = tfpassword.getPassword();
             try {
-                conn c = new conn();
-                ResultSet rs = c.s.executeQuery(query);
-                
-                if (rs.next()) {
-                    setVisible(false);
+                if (Auth.authenticate(username, password)) {
+                    dispose();
                     new Project();
                 } else {
-                    JOptionPane.showMessageDialog(null, "Invalid username or password");
-                    setVisible(false);
+                    JOptionPane.showMessageDialog(this, "Invalid username or password");
+                    tfpassword.setText("");
                 }
-                
             } catch (Exception e) {
-                e.printStackTrace();
+                conn.showError(e);
+            } finally {
+                java.util.Arrays.fill(password, '\0');
+                tfpassword.setText("");
             }
         } else if (ae.getSource() == cancel) {
             setVisible(false);
@@ -85,6 +82,6 @@ public class Login extends JFrame implements ActionListener{
     }
 
     public static void main(String[] args) {
-        new Login();
+        SwingUtilities.invokeLater(Login::new);
     }
 }

@@ -34,13 +34,12 @@ public class StudentFeeForm extends JFrame implements ActionListener {
         add(crollno);
         
         try {
-            conn c = new conn();
-            ResultSet rs = c.s.executeQuery("select * from student1");
+            ResultSet rs = conn.query("select * from student1");
             while(rs.next()) {
                 crollno.add(rs.getString("rollno"));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            conn.showError(e);
         }
         
         JLabel lblname = new JLabel("Name");
@@ -64,29 +63,25 @@ public class StudentFeeForm extends JFrame implements ActionListener {
         add(labelfname);
         
         try {
-            conn c = new conn();
-            String query = "select * from student1 where rollno='"+crollno.getSelectedItem()+"'";
-            ResultSet rs = c.s.executeQuery(query);
+            ResultSet rs = conn.query("select * from student1 where rollno=?" , crollno.getSelectedItem());
             while(rs.next()) {
                 labelname.setText(rs.getString("name"));
                 labelfname.setText(rs.getString("fname"));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            conn.showError(e);
         }
         
         crollno.addItemListener(new ItemListener() {
             public void itemStateChanged(ItemEvent ie) {
                 try {
-                    conn c = new conn();
-                    String query = "select * from student1 where rollno='"+crollno.getSelectedItem()+"'";
-                    ResultSet rs = c.s.executeQuery(query);
+                    ResultSet rs = conn.query("select * from student1 where rollno=?" , crollno.getSelectedItem());
                     while(rs.next()) {
                         labelname.setText(rs.getString("name"));
                         labelfname.setText(rs.getString("fname"));
                     }
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    conn.showError(e);
                 }
             }
         });
@@ -164,32 +159,38 @@ public class StudentFeeForm extends JFrame implements ActionListener {
         if (ae.getSource() == update) {
             String course = (String) cbcourse.getSelectedItem();
             String semester = (String) cbsemester.getSelectedItem();
+            labeltotal.setText("");
             try {
-                conn c = new conn();
-                ResultSet rs = c.s.executeQuery("select * from fee where course = '"+course+"'");
+                ResultSet rs = conn.query("select * from fee where course = ?" , course);
                 while(rs.next()) {
                     labeltotal.setText(rs.getString(semester));
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                conn.showError(e);
             }
         } else if (ae.getSource() == pay) {
             String rollno = crollno.getSelectedItem();
             String course = (String) cbcourse.getSelectedItem();
             String semester = (String) cbsemester.getSelectedItem();
             String branch = (String) cbbranch.getSelectedItem();
-            String total = labeltotal.getText();
-            
             try {
-                conn c = new conn();
-                
-                String query = "insert into collegefee values('"+rollno+"', '"+course+"', '"+branch+"', '"+semester+"', '"+total+"')";
-                c.s.executeUpdate(query);
+                if (rollno == null || course == null || branch == null || semester == null) {
+                    JOptionPane.showMessageDialog(this, "Select all fee details.");
+                    return;
+                }
+                ResultSet fee = conn.query("select * from fee where course = ?", course);
+                if (!fee.next() || fee.getString(semester) == null || fee.getString(semester).isBlank()) {
+                    JOptionPane.showMessageDialog(this, "No fee defined for the selected course and semester.");
+                    return;
+                }
+                String total = fee.getString(semester);
+                labeltotal.setText(total);
+                conn.update("insert into collegefee values(?, ?, ?, ?, ?)", rollno, course, branch, semester, total);
                 
                 JOptionPane.showMessageDialog(null, "College fee submitted successfully");
                 setVisible(false);
             } catch (Exception e) {
-                e.printStackTrace();
+                conn.showError(e);
             }
         } else {
             setVisible(false);

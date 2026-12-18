@@ -145,15 +145,15 @@ public class Project extends JFrame implements ActionListener {
             setVisible(false);
          } else if (msg.equals("Calculator")) {
             try {
-                Runtime.getRuntime().exec("calc.exe");
+                new ProcessBuilder("calc.exe").start();
             } catch (Exception e) {
-
+                JOptionPane.showMessageDialog(this, "This shortcut is available only on compatible Windows systems.");
             }
          } else if (msg.equals("Notepad")) {
             try {
-                Runtime.getRuntime().exec("notepad.exe");
+                new ProcessBuilder("notepad.exe").start();
             } catch (Exception e) {
-
+                JOptionPane.showMessageDialog(this, "This shortcut is available only on compatible Windows systems.");
             }
          } else if (msg.equals("New Faculty Information")) {
             new AddTeacher();

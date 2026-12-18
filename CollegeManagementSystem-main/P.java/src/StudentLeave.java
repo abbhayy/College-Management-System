@@ -33,13 +33,12 @@ public class StudentLeave extends JFrame implements ActionListener {
         add(crollno);
         
         try {
-            conn c = new conn();
-            ResultSet rs = c.s.executeQuery("select * from student1");
+            ResultSet rs = conn.query("select * from student1");
             while(rs.next()) {
                 crollno.add(rs.getString("rollno"));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            conn.showError(e);
         }
         
         JLabel lbldate = new JLabel("To Date");
@@ -87,15 +86,13 @@ public class StudentLeave extends JFrame implements ActionListener {
             String date = ((JTextField) dcdate.getDateEditor().getUiComponent()).getText();
             String duration = ctime.getSelectedItem();
             
-            String query = "insert into studentleave values('"+rollno+"', '"+date+"', '"+duration+"')";
             
             try {
-                conn c = new conn();
-                c.s.executeUpdate(query);
+                conn.update("insert into studentleave values(?, ?, ?)" , rollno, date, duration);
                 JOptionPane.showMessageDialog(null, "Leave Confirmed");
                 setVisible(false);
             } catch (Exception e) {
-                e.printStackTrace();
+                conn.showError(e);
             }
         } else {
             setVisible(false);

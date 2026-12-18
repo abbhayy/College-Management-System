@@ -32,13 +32,12 @@ public class UpdateStudent extends JFrame implements ActionListener{
         add(crollno);
         
         try {
-            conn c = new conn();
-            ResultSet rs = c.s.executeQuery("select * from student1");
+            ResultSet rs = conn.query("select * from student1");
             while(rs.next()) {
                 crollno.add(rs.getString("rollno"));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            conn.showError(e);
         }
         
         JLabel lblname = new JLabel("Name");
@@ -157,9 +156,7 @@ public class UpdateStudent extends JFrame implements ActionListener{
         add(tfbranch);
         
         try {
-            conn c = new conn();
-            String query = "select * from student1 where rollno='"+crollno.getSelectedItem()+"'";
-            ResultSet rs = c.s.executeQuery(query);
+            ResultSet rs = conn.query("select * from student1 where rollno=?" , crollno.getSelectedItem());
             while(rs.next()) {
                 labelname.setText(rs.getString("name"));
                 labelfname.setText(rs.getString("fname"));
@@ -175,15 +172,13 @@ public class UpdateStudent extends JFrame implements ActionListener{
                 tfbranch.setText(rs.getString("branch"));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            conn.showError(e);
         }
         
         crollno.addItemListener(new ItemListener() {
             public void itemStateChanged(ItemEvent ie) {
                 try {
-                    conn c = new conn();
-                    String query = "select * from student1 where rollno='"+crollno.getSelectedItem()+"'";
-                    ResultSet rs = c.s.executeQuery(query);
+                    ResultSet rs = conn.query("select * from student1 where rollno=?" , crollno.getSelectedItem());
                     while(rs.next()) {
                         labelname.setText(rs.getString("name"));
                         labelfname.setText(rs.getString("fname"));
@@ -199,7 +194,7 @@ public class UpdateStudent extends JFrame implements ActionListener{
                         tfbranch.setText(rs.getString("branch"));
                     }
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    conn.showError(e);
                 }
             }
         });
@@ -233,14 +228,12 @@ public class UpdateStudent extends JFrame implements ActionListener{
             String branch = tfbranch.getText();
             
             try {
-                String query = "update student1 set address='"+address+"', phone='"+phone+"', email='"+email+"', course='"+course+"', branch='"+branch+"' where rollno='"+rollno+"'";
-                conn con = new conn();
-                con.s.executeUpdate(query);
+                conn.update("update student1 set address=?, phone=?, email=?, course=?, branch=? where rollno=?" , address, phone, email, course, branch, rollno);
                 
                 JOptionPane.showMessageDialog(null, "Student Details Updated Successfully");
                 setVisible(false);
             } catch (Exception e) {
-                e.printStackTrace();
+                conn.showError(e);
             }
         } else {
             setVisible(false);

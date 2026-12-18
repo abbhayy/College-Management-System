@@ -22,7 +22,7 @@ public class Marks extends JFrame implements ActionListener {
         heading.setFont(new Font("Tahoma", Font.BOLD, 20));
         add(heading);
         
-        JLabel subheading = new JLabel("Result of Examination 2023");
+        JLabel subheading = new JLabel("Latest Examination Result");
         subheading.setBounds(100, 50, 500, 20);
         subheading.setFont(new Font("Tahoma", Font.BOLD, 18));
         add(subheading);
@@ -63,28 +63,23 @@ public class Marks extends JFrame implements ActionListener {
         add(sub5);
         
         try {
-            conn c = new conn();
-            
-            ResultSet rs1 = c.s.executeQuery("select * from subject where rollno = '"+rollno+"'");
-            while(rs1.next()) {
-                sub1.setText(rs1.getString("subject1"));
-                sub2.setText(rs1.getString("subject2"));
-                sub3.setText(rs1.getString("subject3"));
-                sub4.setText(rs1.getString("subject4"));
-                sub5.setText(rs1.getString("subject5"));
-            }
-            
-            ResultSet rs2 = c.s.executeQuery("select * from marks where rollno = '"+rollno+"'");
-            while(rs2.next()) {
-                sub1.setText(sub1.getText() + "------------" + rs2.getString("marks1"));
-                sub2.setText(sub2.getText() + "------------" + rs2.getString("marks2"));
-                sub3.setText(sub3.getText() + "------------" + rs2.getString("marks3"));
-                sub4.setText(sub4.getText() + "------------" + rs2.getString("marks4"));
-                sub5.setText(sub5.getText() + "------------" + rs2.getString("marks5"));
-                lblsemester.setText("Semester " + rs2.getString("semester"));
+            ResultSet rs = conn.query(
+                "select s.semester, s.subject1, s.subject2, s.subject3, s.subject4, s.subject5, " +
+                "m.marks1, m.marks2, m.marks3, m.marks4, m.marks5 " +
+                "from subject s join marks m on s.rollno = m.rollno and s.semester = m.semester " +
+                "where s.rollno = ? order by s.semester desc limit 1", rollno);
+            if (rs.next()) {
+                lblsemester.setText("Semester: " + rs.getString("semester"));
+                sub1.setText(rs.getString("subject1") + " — " + rs.getString("marks1"));
+                sub2.setText(rs.getString("subject2") + " — " + rs.getString("marks2"));
+                sub3.setText(rs.getString("subject3") + " — " + rs.getString("marks3"));
+                sub4.setText(rs.getString("subject4") + " — " + rs.getString("marks4"));
+                sub5.setText(rs.getString("subject5") + " — " + rs.getString("marks5"));
+            } else {
+                lblsemester.setText("No examination result found.");
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            conn.showError(e);
         }
         
         cancel = new JButton("Back");

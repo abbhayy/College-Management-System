@@ -51,11 +51,10 @@ public class ExaminationDetails extends JFrame implements ActionListener {
         add(jsp);
         
         try {
-             conn c = new conn();
-             ResultSet rs = c.s.executeQuery("select * from student1");
+             ResultSet rs = conn.query("select * from student1");
              table.setModel(DbUtils.resultSetToTableModel(rs));
         } catch (Exception e) {
-            e.printStackTrace();
+            conn.showError(e);
         }
         
         table.addMouseListener(new MouseAdapter() {

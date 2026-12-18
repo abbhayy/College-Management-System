@@ -175,15 +175,13 @@ public class AddStudent extends JFrame implements ActionListener{
             String branch = (String) cbbranch.getSelectedItem();
             
             try {
-                String query = "insert into student1 values('"+name+"', '"+fname+"', '"+rollno+"', '"+dob+"', '"+address+"', '"+phone+"', '"+email+"', '"+x+"', '"+xii+"', '"+aadhar+"', '"+course+"', '"+branch+"')";
 
-                conn con = new conn();
-                con.s.executeUpdate(query);
+                conn.update("insert into student1 values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)" , name, fname, rollno, dob, address, phone, email, x, xii, aadhar, course, branch);
                 
                 JOptionPane.showMessageDialog(null, "Student1 Details Inserted Successfully");
                 setVisible(false);
             } catch (Exception e) {
-                e.printStackTrace();
+                conn.showError(e);
             }
         } else {
             setVisible(false);

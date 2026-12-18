@@ -176,15 +176,13 @@ public class AddTeacher extends JFrame implements ActionListener{
             String branch = (String) cbbranch.getSelectedItem();
             
             try {
-                String query = "insert into teacher values('"+name+"', '"+fname+"', '"+rollno+"', '"+dob+"', '"+address+"', '"+phone+"', '"+email+"', '"+x+"', '"+xii+"', '"+aadhar+"', '"+course+"', '"+branch+"')";
 
-                conn con = new conn();
-                con.s.executeUpdate(query);
+                conn.update("insert into teacher values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)" , name, fname, rollno, dob, address, phone, email, x, xii, aadhar, course, branch);
                 
                 JOptionPane.showMessageDialog(null, "Teacher Details Inserted Successfully");
                 setVisible(false);
             } catch (Exception e) {
-                e.printStackTrace();
+                conn.showError(e);
             }
         } else {
             setVisible(false);
